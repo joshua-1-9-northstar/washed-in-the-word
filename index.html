@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Washed in the Word</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Washed in the Word">
+<meta name="theme-color" content="#0f7f7c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/cg-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/cg-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-style:italic;font-weight:500;font-display:swap;src:url(fonts/cg-500-italic.woff2) format("woff2")}
+:root{--bg:#f4faf8;--wash:#dff1ee;--card:rgba(255,255,255,.36);--ink:#162a2b;--mute:#476564;--line:#d3e6e2;--acc:#0e7c79;--accink:#fff;--warn:#b0554a;--rose:#d98b95;--glow:rgba(14,124,121,.10);--tsh:rgba(255,255,255,.85);--veil:rgba(244,250,248,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1c1d;--wash:#143231;--card:rgba(18,38,39,.66);--ink:#e9f2f0;--mute:#98b6b5;--line:#2a4546;--acc:#6fd6cc;--accink:#08201f;--warn:#f0a290;--rose:#e7a1aa;--glow:rgba(0,0,0,.25);--tsh:rgba(0,0,0,.65);--veil:rgba(8,20,21,.50)}}
+:root[data-theme="light"]{--bg:#f4faf8;--wash:#dff1ee;--card:rgba(255,255,255,.36);--ink:#162a2b;--mute:#476564;--line:#d3e6e2;--acc:#0e7c79;--accink:#fff;--warn:#b0554a;--rose:#d98b95;--glow:rgba(14,124,121,.10);--tsh:rgba(255,255,255,.85);--veil:rgba(244,250,248,.10)}
+:root[data-theme="dark"]{--bg:#0f1c1d;--wash:#143231;--card:rgba(18,38,39,.66);--ink:#e9f2f0;--mute:#98b6b5;--line:#2a4546;--acc:#6fd6cc;--accink:#08201f;--warn:#f0a290;--rose:#e7a1aa;--glow:rgba(0,0,0,.25);--tsh:rgba(0,0,0,.65);--veil:rgba(8,20,21,.50)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg) radial-gradient(130% 55% at 50% 0%,var(--wash),var(--bg) 72%) no-repeat;color:var(--ink);font:16px/1.5 system-ui,sans-serif;min-height:100vh}
+main{max-width:620px;margin:0 auto;padding:22px 16px 48px}
+h1{font:600 2.1rem/1.1 "Cormorant Garamond",Georgia,serif;font-style:italic;text-align:center;color:var(--acc);margin:6px 0 20px;letter-spacing:.01em}
+h1::after{content:"";display:block;width:84px;height:2px;margin:12px auto 0;background:linear-gradient(90deg,transparent,var(--rose),transparent)}
+.sub{font:italic 500 1.2rem/1.35 "Cormorant Garamond",Georgia,serif;text-align:center;color:var(--ink);margin:-8px 8px 18px}
+.sub small{display:block;font:600 .72rem system-ui,sans-serif;font-style:normal;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin-top:4px}
+h2{font:600 1.35rem/1.2 "Cormorant Garamond",Georgia,serif;margin:0 0 6px}
+nav{display:flex;gap:8px;margin-bottom:16px}
+nav button{flex:1}
+button,.btn{font:inherit;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+button.pri{background:linear-gradient(135deg,#17a09b,var(--acc));border-color:var(--acc);color:var(--accink);font-weight:600;box-shadow:0 4px 12px var(--glow)}
+button.on{border-color:var(--acc);color:var(--acc);font-weight:600;box-shadow:inset 0 0 0 1px var(--acc)}
+button.link{border:0;background:none;color:var(--acc);padding:4px 0}
+.card,button,.btn,h1,.sub{text-shadow:0 0 6px var(--tsh),0 0 2px var(--tsh)}
+.gap,button.pri{text-shadow:none}
+#view>p.mute,#note:not(:empty){background:var(--card);padding:8px 14px;border-radius:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px var(--glow)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.row>*{flex:1 1 auto;text-align:center}
+.mute{color:var(--mute);font-size:.9rem}
+.warn{color:var(--warn)}
+.verse{font:500 1.45rem/1.75 "Cormorant Garamond",Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.gap{display:inline-block;border:0;border-bottom:2px solid var(--rose);background:none;color:transparent;min-height:0;padding:0;border-radius:0;font:inherit;line-height:1.3;user-select:none}
+.gap.show{color:var(--acc)}
+input,textarea,select{font:inherit;width:100%;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin:4px 0 10px}
+textarea{min-height:130px}
+input[type=checkbox]{width:auto;margin-right:6px}
+audio{width:100%;margin-top:8px}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(bg-art.jpg) center/cover no-repeat;opacity:.55}
+@media (prefers-color-scheme:dark){body::before{opacity:.5}}
+.item{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;margin-bottom:8px;border-radius:18px;padding:10px 18px}
+details.grp summary,details.pv summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:32px;font-weight:600}
+details.grp summary::-webkit-details-marker,details.pv summary::-webkit-details-marker{display:none}
+details.grp[open]>summary{margin-bottom:10px}
+details.pv{border-top:1px solid var(--line);padding:6px 0}
+.verse.sm{font-size:1.05rem;line-height:1.6;margin:6px 0 4px}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0 10px}
+.chk input{margin-top:5px;flex:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Washed in the Word</h1>
+<p class="sub">“…having cleansed her by the washing of water with the word…”<small>Ephesians 5:26 ESV</small></p>
+<nav><button id="nToday">Today</button><button id="nAll">Streams</button><button id="nAdd">Plant</button></nav>
+<div id="note" class="mute"></div>
+<div id="view"><p class="mute">Loading your passages…</p></div>
+</main>
+<script>
+(function(){
+var STEPS=[1,3,7,14,30,90], KEY="hiyh-v1", CAP=5;
+var REFS=["James 4:7–8","Joshua 1:9","1 Samuel 17:45–47","1 Kings 18:21","2 Chronicles 20:15","Proverbs 12:1","Proverbs 15:31–32","Proverbs 21:31","Proverbs 24:16","Proverbs 27:6","Daniel 3:17–18","Daniel 6:10","Zechariah 4:6","Matthew 4:1–11","Matthew 6:24","John 15:5","Romans 8:37","1 Corinthians 4:3–5","1 Corinthians 9:24–27","1 Corinthians 15:57","Galatians 6:9","Ephesians 2:8–10","Ephesians 6:10–18","Colossians 3:23","James 1:6–8","James 1:22","James 4:17","1 Peter 5:8–9","1 John 5:4"];
+var GIFT=[], NOTICE="";
+var items={}, col=null, ready=false, screen="today", queue=[], audioURL=null;
+var $=function(id){return document.getElementById(id)};
+var view=$("view");
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function day(n){var d=new Date();d.setDate(d.getDate()+(n||0));return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function list(){return Object.keys(items).map(function(k){return items[k]}).sort(function(a,b){return a.order-b.order})}
+function due(){return list().filter(function(p){return p.status==="review"&&p.due<=day()}).sort(function(a,b){return a.due<b.due?-1:a.due>b.due?1:0})}
+function learning(){return list().filter(function(p){return p.status==="learning"})}
+function newId(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function note(t){$("note").textContent=t||""}
+
+function idbOpen(cb){try{var r=indexedDB.open("hiyh-copy",1);r.onupgradeneeded=function(){r.result.createObjectStore("s")};r.onsuccess=function(){cb(r.result)};r.onerror=function(){cb(null)}}catch(e){cb(null)}}
+function idbPut(v){idbOpen(function(d){if(!d)return;try{d.transaction("s","readwrite").objectStore("s").put(v,"items")}catch(e){}})}
+function idbGet(cb){idbOpen(function(d){if(!d){cb(null);return}try{var q=d.transaction("s","readonly").objectStore("s").get("items");q.onsuccess=function(){cb(q.result||null)};q.onerror=function(){cb(null)}}catch(e){cb(null)}})}
+function localSave(){var j=JSON.stringify(items);try{localStorage.setItem(KEY,j)}catch(e){note("This browser is not saving your progress.")}idbPut(j)}
+function save(p){
+  items[p.id]=p;
+  if(!col){localSave();return}
+  col.doc(p.id).set(p).catch(function(){note("That change did not save. Check your connection and try again.")});
+}
+function remove(id){
+  delete items[id];
+  if(!col){localSave()}else{col.doc(id).delete().catch(function(){note("Delete did not save. Try again.")})}
+  audioDB(function(s){s.delete(id)},"readwrite");
+}
+
+/* recordings stay on this device */
+function audioDB(fn,mode,done){
+  try{
+    var r=indexedDB.open("hiyh-audio",1);
+    r.onupgradeneeded=function(){r.result.createObjectStore("a")};
+    r.onsuccess=function(){
+      try{
+        var tx=r.result.transaction("a",mode),q=fn(tx.objectStore("a"));
+        tx.oncomplete=function(){if(done)done(null,q&&q.result)};
+        tx.onerror=tx.onabort=function(){if(done)done(true)};
+      }catch(e){if(done)done(true)}
+    };
+    r.onerror=function(){if(done)done(true)};
+  }catch(e){if(done)done(true)}
+}
+
+function stopAudio(){var a=view.querySelector("audio");if(a){a.pause()}if(audioURL){URL.revokeObjectURL(audioURL);audioURL=null}}
+function show(html){stopAudio();view.innerHTML=html;window.scrollTo(0,0)}
+function on(id,fn){var e=$(id);if(e)e.onclick=fn}
+function nav(s){
+  if(!ready)return;
+  screen=s;note("");
+  [["nToday","today"],["nAll","all"],["nAdd","add"]].forEach(function(x){$(x[0]).className=x[1]===s?"on":""});
+  if(s==="today")today();else if(s==="all")library();else form();
+}
+function itemBtn(p){
+  var tag=p.status==="review"?(p.due<=day()?"Ready":"Later"):p.status==="learning"?"In your heart":p.text?"New":"Add words";
+  return '<button class="item" data-id="'+esc(p.id)+'"><span>'+esc(p.ref)+'</span><span class="mute">'+esc(tag)+'</span></button>';
+}
+function wireItems(){[].forEach.call(view.querySelectorAll("[data-id]"),function(b){b.onclick=function(){detail(b.getAttribute("data-id"))}})}
+
+function today(){
+  var d=due(),l=learning(),waiting=list().filter(function(p){return p.status==="new"}).sort(function(a,b){return (b.text?1:0)-(a.text?1:0)}),h="";
+  if(!list().length){
+    show('<div class="card"><h2>Welcome</h2><p>This is a quiet place to keep His word close. Plant a verse whenever you like, and it will be here for you.</p><div class="row"><button class="pri" id="own">Plant my first verse</button></div></div>');
+    on("own",function(){nav("add")});return;
+  }
+  h+='<div class="card"><h2>Revisit</h2>';
+  h+=d.length?'<p>'+(d.length===1?'One passage is':d.length+' passages are')+' ready to revisit, whenever you like.</p><div class="row"><button class="pri" id="rev">Revisit</button></div>':'<p class="mute">Rest here a while. Planted by streams of water.</p>';
+  h+='</div><div class="card"><h2>A verse for today</h2>';
+  if(l.length){h+=l.map(itemBtn).join("")}
+  else if(d.length>CAP){h+='<p class="mute">Linger with these first, or begin something new whenever you wish.</p>'}
+  else if(waiting.length){h+='<p class="mute">Whenever you are ready:</p>'+itemBtn(waiting[0])}
+  else h+='<p class="mute">A fresh page, whenever you would like one.</p>';
+  h+='</div><p class="mute">Even a quiet moment with His word is enough.</p>'+((window.navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))?'':'<p class="mute">To keep this on your Home Screen: tap the Share button in Safari, then Add to Home Screen.</p>')+(NOTICE?'<p class="mute" style="font-size:.8rem">'+esc(NOTICE)+'</p>':'');
+  show(h);wireItems();
+  on("rev",function(){queue=due().slice(0,CAP).map(function(p){return p.id});review()});
+}
+
+function loadRefs(){
+  var have={};list().forEach(function(p){have[p.ref]=1});
+  REFS.forEach(function(r,i){if(!have[r])save({id:"ref"+i,ref:r,text:"",kind:"scripture",status:"new",step:0,due:"",order:i})});
+  nav("today");
+}
+
+var openG={}, draft=null;
+var SUPD={"⁰":0,"¹":1,"²":2,"³":3,"⁴":4,"⁵":5,"⁶":6,"⁷":7,"⁸":8,"⁹":9};
+function wc(t){return (t.match(/\S+/g)||[]).length}
+function reEsc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
+function splitText(raw,title){
+  var t=raw.replace(/\r/g,"").replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,function(m){return "["+Array.from(m).map(function(c){return SUPD[c]}).join("")+"]"});
+  var paras=t.split(/\n[ \t]*\n/).map(function(x){return x.trim()}).filter(Boolean);
+  if(paras.length<2){
+    var ls=t.split("\n").map(function(x){return x.trim()}).filter(Boolean);
+    paras=(ls.length>1&&t.length/ls.length>110)?ls:[ls.join("\n")];
+  }
+  var chRe=new RegExp("^(?:"+reEsc(title)+"\\s+|chapter\\s+)(\\d{1,3})\\s*$","i");
+  function isHead(l){
+    if(chRe.test(l))return true;
+    return wc(l)<=8&&!/[.,;:!?”"’)\]]$/.test(l)&&!/\[\d+\]/.test(l);
+  }
+  var chapter=0,lastV=0,fresh=false,secs=[];
+  paras.forEach(function(para){
+    var lines=para.split("\n").map(function(x){return x.trim()}).filter(Boolean);
+    while(lines.length){
+      var m=lines[0].match(chRe);
+      if(m){chapter=+m[1];lastV=0;fresh=true;lines.shift()}
+      else if(lines.length>1&&isHead(lines[0])){lines.shift()}
+      else break;
+    }
+    if(!lines.length||(lines.length===1&&isHead(lines[0])))return;
+    var text=lines.join(" ").replace(/\s+/g," ").trim();
+    var parts=text.split(/\[(\d+)\]/),units=[];
+    if(parts.length>1){
+      var pre=parts[0].trim();
+      if(fresh)pre=pre.replace(/^\d{1,3}\s+/,"");
+      if(pre)units.push({v:fresh&&!lastV?1:lastV+1,t:pre});
+      for(var i=1;i<parts.length;i+=2){var tx=(parts[i+1]||"").trim();if(tx)units.push({v:+parts[i],t:tx})}
+    }else{
+      (text.match(/[^.!?]+[.!?]+["”’)]*\s*|[^.!?]+$/g)||[text]).forEach(function(s){s=s.trim();if(s)units.push({v:null,t:s})});
+    }
+    if(!units.length)return;
+    var vers=units[0].v!==null;
+    if(vers)lastV=units[units.length-1].v;
+    fresh=false;
+    var k=vers?Math.ceil(units.length/6):Math.ceil(wc(text)/120);
+    if(k<1)k=1;
+    var size=Math.ceil(units.length/k);
+    for(var a=0;a<units.length;a+=size){
+      var g=units.slice(a,a+size);
+      secs.push({ch:chapter,v1:vers?g[0].v:null,v2:vers?g[g.length-1].v:null,text:g.map(function(u){return u.t}).join(" ")});
+    }
+  });
+  var out=[];
+  secs.forEach(function(s){
+    var prev=out[out.length-1];
+    if(prev&&prev.ch===s.ch&&(s.v1!==null)===(prev.v1!==null)&&(wc(s.text)<30||wc(prev.text)<30)&&wc(prev.text)+wc(s.text)<=150){
+      prev.text+=" "+s.text;if(s.v2!==null)prev.v2=s.v2;
+    }else out.push(s);
+  });
+  return out;
+}
+function secLabel(title,s,i){
+  if(s.v1===null)return title+" · Part "+(i+1);
+  var r=s.v1===s.v2?""+s.v1:s.v1+"–"+s.v2;
+  return s.ch?title+" "+s.ch+":"+r:title+(s.v1===s.v2?" v. ":" vv. ")+r;
+}
+function preview(title,kind,secs){
+  var h='<div class="card"><h2>'+secs.length+(secs.length===1?' section':' sections')+'</h2><p class="mute">Tap a section to read it. If the cuts look wrong, go back and adjust what you pasted.</p>';
+  h+=secs.map(function(s,i){return '<details class="pv"><summary><span>'+esc(secLabel(title,s,i))+'</span><span class="mute">'+wc(s.text)+' words</span></summary><p class="verse sm">'+esc(s.text)+'</p></details>'}).join("");
+  h+='<div class="row"><button class="pri" id="go">Plant all '+secs.length+'</button><button id="back">Back</button></div></div>';
+  show(h);
+  on("back",function(){form()});
+  on("go",function(){
+    var base=Date.now();
+    secs.forEach(function(s,i){save({id:newId()+i,ref:secLabel(title,s,i),text:s.text,kind:kind,status:"new",step:0,due:"",order:base+i,group:title,part:i+1})});
+    draft=null;openG[title]=true;nav("all");note("Planted "+secs.length+" sections of "+title+".");
+  });
+}
+function walk(g,i){
+  var secs=list().filter(function(p){return p.group===g&&(p.status==="review"||p.status==="learning")}).sort(function(a,b){return (a.part||0)-(b.part||0)});
+  if(!secs.length){note("Learn a section first. Then you can walk through them together.");return}
+  if(i>=secs.length){nav("all");note("That was the whole walk through "+g+".");return}
+  var p=secs[i];
+  show('<div class="card"><p class="mute">'+esc(g)+' · '+(i+1)+' of '+secs.length+'</p><h2>'+esc(p.ref)+'</h2><p>Say it from memory.</p><div class="verse" id="v"></div><div class="row"><button id="hint">Hint</button><button id="rv">Show</button></div><div class="row"><button class="pri" id="nx">'+(i+1<secs.length?"Next":"Finish")+'</button></div></div><div class="row"><button id="quit">Stop</button></div>');
+  on("hint",function(){$("v").textContent=initials(p.text)});
+  on("rv",function(){$("v").textContent=p.text});
+  on("nx",function(){walk(g,i+1)});
+  on("quit",function(){nav("all")});
+}
+function library(){
+  var all=list(),solo=all.filter(function(p){return !p.group}),groups={},names=[];
+  all.forEach(function(p){if(p.group){if(!groups[p.group]){groups[p.group]=[];names.push(p.group)}groups[p.group].push(p)}});
+  var h=(solo.length||names.length)?solo.map(itemBtn).join(""):'<p class="mute">Nothing here yet.</p>';
+  names.forEach(function(g){
+    var s=groups[g].sort(function(a,b){return (a.part||0)-(b.part||0)});
+    var k=s.filter(function(p){return p.status==="review"}).length;
+    h+='<details class="card grp" data-g="'+esc(g)+'"'+(openG[g]?' open':'')+'><summary><span>'+esc(g)+'</span><span class="mute">'+k+' of '+s.length+' in your heart</span></summary>'+s.map(itemBtn).join("")+'<div class="row"><button data-walk="'+esc(g)+'">Walk through '+esc(g)+'</button><button data-rmg="'+esc(g)+'">Remove all</button></div></details>';
+  });
+  h+='<div class="card"><h2>Backup</h2><p class="mute">Passages and progress only, not recordings. Copy it and paste it into Notes to keep a copy.</p><div class="row"><button id="bk">Copy backup</button><button id="rs">Restore</button></div><textarea id="bkt" hidden placeholder="Paste backup here"></textarea><div class="row"><button id="rs2" hidden>Restore now</button></div></div>';
+  show(h);
+  wireItems();
+  [].forEach.call(view.querySelectorAll("details.grp"),function(d){d.ontoggle=function(){openG[d.getAttribute("data-g")]=d.open}});
+  [].forEach.call(view.querySelectorAll("[data-walk]"),function(b){b.onclick=function(){walk(b.getAttribute("data-walk"),0)}});
+  [].forEach.call(view.querySelectorAll("[data-rmg]"),function(b){b.onclick=function(){
+    var g=b.getAttribute("data-rmg");
+    if(!b.getAttribute("data-c")){b.setAttribute("data-c","1");b.textContent="Tap again to remove";return}
+    list().filter(function(p){return p.group===g}).forEach(function(p){remove(p.id)});
+    nav("all");
+  }});
+
+  on("bk",function(){var s=JSON.stringify(items);if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(function(){note("Backup copied. Paste it into Notes.")},function(){note("Could not copy.")})}else note("Could not copy.")});
+  on("rs",function(){$("bkt").hidden=false;$("rs2").hidden=false});
+  on("rs2",function(){try{var o=JSON.parse($("bkt").value),n=0;Object.keys(o).forEach(function(k){var v=o[k];if(v&&typeof v.id==="string"&&typeof v.ref==="string"&&typeof v.text==="string"){items[k]=v;n++}});if(!n)throw 0;localSave();nav("all");note("Restored "+n+" passages.")}catch(e){note("That does not look like a backup.")}});
+}
+var SMP=null;
+try{if(window.claude&&window.claude.use)window.claude.use("sample").then(function(s){SMP=s||null}).catch(function(){})}catch(e){}
+function shrink(file,max){
+  return new Promise(function(res,rej){
+    var url=URL.createObjectURL(file),im=new Image();
+    im.onload=function(){
+      var k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");
+      c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+      c.toBlob(function(b){b?res(b):rej(new Error("x"))},"image/jpeg",0.85);
+    };
+    im.onerror=function(){URL.revokeObjectURL(url);rej(new Error("x"))};
+    im.src=url;
+  });
+}
+var PHOTO_PROMPT="This is a photo of a page in a printed book or a Bible. Find ONLY the text that someone has marked by hand: highlighted with a marker, or underlined. Ignore all unmarked text. Transcribe each marked passage exactly as printed: keep the wording, spelling and punctuation, join the lines into running text, remove hyphens that only break a word across lines, and leave out verse numbers and footnote marks. If marked text runs on across neighbouring lines, it is one passage. For each passage give a short source label if the page shows it or you are sure of it (for a Bible, a reference such as James 4:7; for a book, Author, Title if visible), otherwise an empty string. Set kind to scripture if it is Bible text, otherwise quote. Set doubt to true if any word is hard to read. Reply with JSON only, in this shape: {\"passages\":[{\"text\":\"\",\"ref\":\"\",\"kind\":\"scripture\",\"doubt\":false}],\"note\":\"\"}. If you see no marked text, return an empty passages list and say why in note.";
+function photoPick(){
+  if(!SMP){$("err")&&($("err").textContent="Photo reading is not available right now. You can still type or paste the text.");return}
+  var f=$("pf");f.value="";f.onchange=function(){if(f.files&&f.files[0])photoRead(f.files[0])};f.click();
+}
+function photoRead(file){
+  show('<div class="card"><h2>Reading your page…</h2><p class="mute">This takes a few seconds.</p></div>');
+  shrink(file,1600).then(function(blob){
+    return SMP.json(PHOTO_PROMPT,{images:[blob],modelTier:"default",cache:false});
+  }).then(function(r){
+    var ps=(r&&r.passages||[]).filter(function(p){return p&&typeof p.text==="string"&&p.text.trim()});
+    if(!ps.length){photoNone(r&&r.note);return}
+    photoReview(ps);
+  }).catch(function(e){
+    var m=e&&e.code==="rate_limited"?"Too many photos just now. Please try again in a little while.":e&&e.code==="not_granted"?"Photo reading was not allowed. You can still type or paste the text.":"I could not read that photo. Try a clearer one, or type the text.";
+    photoNone(m);
+  });
+}
+function photoNone(msg){
+  show('<div class="card"><h2>Nothing found</h2><p>'+esc(msg||"I could not find any marked text in that photo.")+'</p><p class="mute">Good light and holding the camera straight above the page help.</p><div class="row"><button class="pri" id="again">Try another photo</button><button id="back">Back</button></div></div><input type="file" id="pf" accept="image/*" hidden>');
+  on("again",photoPick);on("back",function(){form()});
+}
+function photoReview(ps){
+  var h='<div class="card"><h2>'+ps.length+(ps.length===1?' passage':' passages')+' found</h2><p class="mute">Check each one against the page. Photos can misread words. Fix anything, then add them.</p></div>';
+  h+=ps.map(function(p,i){return '<div class="card"><label class="chk"><input type="checkbox" id="c'+i+'" checked><span>Add this one'+(p.doubt?' (some words were hard to read)':'')+'</span></label><label>Reference or source<input id="r'+i+'"></label><label>Text<textarea id="t'+i+'"></textarea></label><label>Type<select id="k'+i+'"><option value="scripture">Scripture</option><option value="quote">Other quote</option></select></label></div>'}).join("");
+  h+='<p id="err" class="warn"></p><div class="row"><button class="pri" id="addp">Plant these</button><button id="back">Back</button></div>';
+  show(h);
+  ps.forEach(function(p,i){$("r"+i).value=p.ref||"";$("t"+i).value=p.text.trim();$("k"+i).value=p.kind==="quote"?"quote":"scripture"});
+  on("back",function(){form()});
+  on("addp",function(){
+    var n=0,base=Date.now(),out=[];
+    for(var i=0;i<ps.length;i++){
+      if(!$("c"+i).checked)continue;
+      var ref=$("r"+i).value.trim(),tx=$("t"+i).value.trim();
+      if(!ref){$("err").textContent="Add a reference or source to each one you are keeping.";return}
+      if(tx)out.push({id:newId()+i,ref:ref,text:tx,kind:$("k"+i).value,status:"new",step:0,due:"",order:base+i});
+    }
+    out.forEach(function(p){save(p);n++});
+    if(!n){$("err").textContent="Nothing is ticked.";return}
+    nav("all");note("Planted "+n+(n===1?" passage":" passages")+" from your photo.");
+  });
+}
+
+function form(p){
+  var d=(!p&&draft)?draft:null;
+  show('<div class="card"><h2>'+(p?"Edit":"Plant a verse or quote")+'</h2>'+'<label>Type<select id="kind"><option value="scripture">Scripture</option><option value="quote">Other quote</option></select></label>'+(p?'':'<label class="chk"><input type="checkbox" id="long"><span>This is a long text, like a chapter or a whole book. Split it into sections.</span></label>')+'<label><span id="rl">Reference or source</span><input id="ref" placeholder="James 4:7–8"></label><label>Text (paste it exactly)<textarea id="text"></textarea></label><p id="lh" class="mute" hidden>I cut at paragraphs, and long paragraphs at about 6 verses. Verse numbers in [brackets] or superscript help me find the verse breaks. Blank lines between paragraphs help too.</p><p id="err" class="warn"></p><div class="row"><button class="pri" id="ok">Save</button>'+(p?'<button id="no">Cancel</button>':'')+'</div></div>');
+  if(p){$("ref").value=p.ref;$("text").value=p.text;$("kind").value=p.kind}
+  function mode(){
+    var l=$("long")&&$("long").checked;
+    $("rl").textContent=l?"Title (for example, James)":"Reference or source";
+    $("ref").placeholder=l?"James":"James 4:7–8";
+    $("lh").hidden=!l;$("ok").textContent=l?"Show me the sections":"Save";
+  }
+  if(d){$("ref").value=d.ref;$("text").value=d.text;$("kind").value=d.kind;$("long").checked=true}
+  if($("long")){$("long").onchange=mode;mode()}
+  on("no",function(){detail(p.id)});
+  on("ok",function(){
+    var ref=$("ref").value.trim(),text=$("text").value.trim(),long=$("long")&&$("long").checked;
+    if(!ref){$("err").textContent=long?"Add a title first, like James.":"Add a reference or source first.";return}
+    if(long){
+      if(!text){$("err").textContent="Paste the text first.";return}
+      if(text.length>150000){$("err").textContent="That is too long to paste at once. Try one chapter at a time.";return}
+      var secs=splitText(text,ref);
+      if(!secs.length){$("err").textContent="I could not find any sections in that text.";return}
+      draft={ref:ref,text:text,kind:$("kind").value};
+      preview(ref,$("kind").value,secs);return;
+    }
+    if(text.length>8000){$("err").textContent="That is long. Tick the box above to split it into sections.";return}
+    var n=p?Object.assign({},p):{id:newId(),status:"new",step:0,due:"",order:Date.now()};
+    n.ref=ref;n.text=text;n.kind=$("kind").value;
+    save(n);detail(n.id);
+  });
+}
+
+function detail(id){
+  var p=items[id];if(!p){nav("all");return}
+  var esv=p.kind==="scripture"?'<a class="btn" target="_blank" rel="noopener" href="https://www.esv.org/'+encodeURIComponent(p.ref.replace(/[–—]/g,"-"))+'/">Look it up online</a>':"";
+  var h='<div class="card"><h2>'+esc(p.ref)+'</h2>';
+  if(!p.text){
+    h+='<p>Copy the text from your Bible app or esv.org and paste it here.</p><div class="row">'+esv+'<button class="pri" id="edit">Paste text</button></div></div>';
+  }else{
+    h+='<div class="verse">'+esc(p.text)+'</div>'+""+'<div class="row"><button class="pri" id="learn">'+(p.status==="review"?"Practice again":"Learn it")+'</button>'+(p.status==="review"?'<button id="now">Revisit now</button>':'')+'</div></div>';
+    h+='<div class="card"><h2>My recording</h2><p class="mute">Record in your voice memo app, save it to your files, then choose it here. It stays on this device only, so keep the original.</p><input type="file" id="file" accept="audio/*,.m4a,.mp3,.wav"><div id="player"></div></div>';
+  }
+  h+='<div class="row">'+(p.text?'<button id="edit">Edit</button>':'')+'<button id="del">Delete</button></div>';
+  show(h);
+  on("edit",function(){form(p)});
+  on("learn",function(){learn(p,0)});
+  on("now",function(){queue=[p.id];review()});
+  on("del",function(){var b=$("del");if(b.textContent==="Delete"){b.textContent="Tap again to delete";return}remove(p.id);nav("all")});
+  if($("file")){
+    $("file").onchange=function(){
+      var f=this.files[0];if(!f)return;
+      if(f.size>25e6){note("That file is too large. Use a shorter recording.");return}
+      audioDB(function(s){return s.put(f,p.id)},"readwrite",function(err){player(p.id,f);if(err)note("This recording plays now but could not be saved on this device.")});
+    };
+    audioDB(function(s){return s.get(p.id)},"readonly",function(err,f){if(f)player(p.id,f)});
+  }
+}
+function player(id,blob){
+  var box=$("player");if(!box||!items[id])return;
+  stopAudio();audioURL=URL.createObjectURL(blob);
+  box.innerHTML='<audio controls></audio><label><input type="checkbox" id="loop" checked>Repeat</label><br><label><input type="checkbox" id="pause">Pause after each play so I can say it back</label>';
+  var a=box.querySelector("audio"),t=null;a.src=audioURL;
+  a.onplay=function(){clearTimeout(t)};
+  a.onended=function(){
+    if(!$("loop").checked)return;
+    var wait=$("pause").checked?Math.min((a.duration||5)*1000+1000,60000):300;
+    t=setTimeout(function(){if(box.isConnected&&a.isConnected){a.currentTime=0;a.play().catch(function(){})}},wait);
+  };
+  a.onerror=function(){note("This device cannot play that file type. Try m4a or mp3.")};
+}
+
+function words(t){return t.split(/(\s+)/)}
+function gaps(text,fraction){
+  var n=0;
+  return words(text).map(function(w){
+    if(!/[\p{L}\p{N}]/u.test(w))return esc(w);
+    n++;
+    var hide=Math.floor(n*fraction)>Math.floor((n-1)*fraction);
+    return hide?'<button class="gap" type="button">'+esc(w)+'</button>':esc(w);
+  }).join("");
+}
+function initials(text){return text.replace(/[\p{L}\p{N}’']+/gu,function(w){return /\p{N}/u.test(w)?w:Array.from(w)[0]})}
+function wireGaps(){[].forEach.call(view.querySelectorAll(".gap"),function(g){g.onclick=function(){g.classList.toggle("show")}})}
+
+function learn(p,stage){
+  if(p.status==="new"){p=Object.assign({},p,{status:"learning"});save(p)}
+  var chunks=p.text.split(/(?<=[.,;:!?])\s+|\n+/).filter(Boolean);
+  var names=["Read aloud, phrase by phrase","Hide a few words","Hide half","Hide most","First letters only","Say it from memory"];
+  var head='<div class="card"><p class="mute">Step '+(stage+1)+' of 6</p><h2>'+names[stage]+'</h2><p class="mute">'+esc(p.ref)+'</p>';
+  var next='<div class="row">'+(stage?'<button id="back">Back</button>':'<button id="back">Stop</button>')+'<button class="pri" id="next">Next step</button></div></div>';
+  if(stage===0){
+    var i=1;
+    show(head+'<div class="verse" id="v"></div><div class="row"><button id="more">Show next phrase</button></div>'+next);
+    var draw=function(){$("v").textContent=chunks.slice(0,i).join(" ");if(i>=chunks.length)$("more").textContent="Read the whole passage aloud twice"};
+    draw();on("more",function(){if(i<chunks.length){i++;draw()}});
+  }else if(stage<4){
+    show(head+'<p class="mute">Say it aloud. Tap a blank to peek.</p><div class="verse">'+gaps(p.text,[0.25,0.5,0.8][stage-1])+'</div>'+next);wireGaps();
+  }else if(stage===4){
+    show(head+'<div class="verse">'+esc(initials(p.text))+'</div>'+next);
+  }else{
+    recall(p,head,function(score){
+      if(score===0){learn(p,1);note("Let us walk through it again, gently.");return}
+      if(p.status!=="review")save(Object.assign({},p,{status:"review",step:0,due:day(1)}));
+      nav("today");note(p.status==="review"?"Lovely.":"Beautiful. It will return to you tomorrow.");
+    });
+    return;
+  }
+  on("back",function(){stage?learn(p,stage-1):detail(p.id)});
+  on("next",function(){learn(p,stage+1)});
+}
+
+function recall(p,head,done){
+  show(head+'<p>Say it out loud, including the reference.</p><div class="verse" id="v"></div><div class="row"><button id="hint">Hint</button><button class="pri" id="rv">Show answer</button></div><div class="row" id="rate" hidden><button id="r0">Not yet</button><button id="r1">Almost</button><button class="pri" id="r2">I have it</button></div></div><div class="row"><button id="quit">Stop</button></div>');
+  on("hint",function(){$("v").textContent=initials(p.text)});
+  on("rv",function(){$("v").textContent=p.text;$("rate").hidden=false;$("rv").hidden=true;$("hint").hidden=true});
+  on("r0",function(){done(0)});on("r1",function(){done(1)});on("r2",function(){done(2)});
+  on("quit",function(){nav("today")});
+}
+
+function review(){
+  var id=queue.shift(),p=items[id];
+  if(!p){nav("today");note("Wonderful. That is all for now.");return}
+  recall(p,'<div class="card"><p class="mute">A passage to revisit</p><h2>'+esc(p.ref)+'</h2>',function(score){
+    var step=p.step||0, early=p.due>day(), n=Object.assign({},p);
+    if(score===0){n.step=0;n.due=day(1)}
+    else if(score===1){n.due=day(STEPS[step])}
+    else if(!early){n.step=Math.min(step+1,STEPS.length-1);n.due=day(STEPS[n.step])}
+    save(n);review();
+  });
+}
+
+$("nToday").onclick=function(){nav("today")};
+$("nAll").onclick=function(){nav("all")};
+$("nAdd").onclick=function(){nav("add")};
+
+function start(){ready=true;nav("today")}
+function useLocal(){
+  var raw=null;try{raw=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  if(raw&&Object.keys(raw).length){items=raw;idbPut(JSON.stringify(raw));start();note("Saving on this device only.");return}
+  idbGet(function(j){
+    var o=null;try{o=j&&JSON.parse(j)}catch(e){}
+    if(o&&Object.keys(o).length){items=o;try{localStorage.setItem(KEY,j)}catch(e){}}else items={};
+    if(!Object.keys(items).length&&GIFT.length){
+      var done=false;try{done=localStorage.getItem("hiyh-gift")}catch(e){}
+      if(!done){GIFT.forEach(function(v,i){var id="gift"+i;items[id]={id:id,ref:v.ref,text:v.text,kind:v.kind||"scripture",status:"new",step:0,due:"",order:i}});localSave();try{localStorage.setItem("hiyh-gift","1")}catch(e){}}
+    }
+    start();note("Saving on this device only.");
+  });
+}
+useLocal();
+})();
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+</script>
+</body>
+</html>
